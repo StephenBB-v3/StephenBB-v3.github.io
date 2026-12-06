@@ -1,0 +1,44 @@
+name: Publish portfolio
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'portfolio-*.zip'
+      - '.github/workflows/pages.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/configure-pages@v5
+      - name: Extract static site
+        run: |
+          mkdir public
+          unzip -q portfolio-1.zip -d public
+          unzip -q portfolio-2.zip -d public
+          test -f public/index.html
+          test -f public/ru/index.html
+          test -f public/selected/index.html
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: public
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
